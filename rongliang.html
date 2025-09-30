@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>请选择您的城市</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+            background-color: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+        .container {
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            text-align: center;
+            max-width: 900px;
+            width: 100%;
+            margin-top: 50px;
+        }
+        h1 {
+            color: #333;
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+        p {
+            color: #666;
+            font-size: 16px;
+            margin-bottom: 25px;
+        }
+        .search-box {
+            margin-bottom: 30px;
+        }
+        .search-box input {
+            width: 80%;
+            max-width: 400px;
+            padding: 12px 18px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            outline: none;
+            transition: border-color 0.3s ease;
+        }
+        .search-box input:focus {
+            border-color: #007bff;
+        }
+        .city-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            justify-content: center;
+        }
+        .city-grid button {
+            background-color: #f8f8f8;
+            border: 1px solid #eee;
+            border-radius: 8px;
+            padding: 12px 10px;
+            font-size: 16px;
+            color: #333;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .city-grid button:hover {
+            background-color: #e9e9e9;
+            border-color: #ccc;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+        }
+        .city-grid button:active {
+            background-color: #e0e0e0;
+            border-color: #bbb;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>请选择您的城市</h1>
+        <p>点击下方城市名称查看对应的二维码</p>
+        <div class="search-box">
+            <input type="text" id="citySearch" placeholder="搜索城市名称...">
+        </div>
+        <div class="city-grid" id="cityGrid">
+            <!-- City buttons will be inserted here by JavaScript -->
+        </div>
+    </div>
+
+    <script>
+        const cities = [
+            "三亚", "三明", "上海", "上饶", "东方", "东莞", "东营", "东阳", "中山", "丰城",
+            "临夏回族自治州", "临汾", "临沧", "临海", "丹东", "丹阳", "丽水", "乌鲁木齐", "九江", "五指山",
+            "伊犁哈萨克自治州", "佛山", "保定", "信宜", "信阳", "六安", "兰州", "共青城", "兴安盟", "内江",
+            "凉山彝族自治州", "包头", "北京", "北海", "十堰", "南京", "南充", "南宁", "南昌", "南通",
+            "厦门", "台州", "合肥", "吉安", "吉林", "吐鲁番", "吕梁", "周口", "呼伦贝尔", "呼和浩特",
+            "和田", "咸阳", "哈密", "哈尔滨", "唐山", "商丘", "商洛", "喀什", "嘉峪关", "固原",
+            "大同", "大庆", "大理白族自治州", "大连", "天水", "天津", "太仓", "太原", "威宁", "威海",
+            "孝感", "宁波", "安庆", "安康", "安阳", "安顺", "宜兴", "宜昌", "宜春", "宝山",
+            "宝鸡", "宣城", "宿州", "宿迁", "岳阳", "峨眉山", "嵊州市", "常州", "常德", "常熟",
+            "平凉", "平湖", "平顶山", "广元", "广州", "广汉", "庆阳", "廊坊", "延边朝鲜族自治州", "开封",
+            "张家口", "张家港", "张家界", "张掖", "徐州", "德宏傣族景颇族自治州", "德州", "忻州", "怀仁", "怒江僳僳族自治州",
+            "恩施土家族苗族自治州", "惠州", "慈溪", "成都", "扬州", "承德", "抚州", "抚顺", "拉萨", "招远",
+            "揭阳", "文山壮族苗族自治州", "文昌", "新余", "新平", "无锡", "日照", "昆山", "晋中", "晋城",
+            "普洱", "景德镇", "朔州", "本溪", "杭州", "松原", "柳州", "株洲", "桂林", "榆林",
+            "樟树", "武威", "武汉", "毕节", "永城", "永济", "汉中", "汉川", "江阴", "沈阳",
+            "沧州", "泉州", "泰安", "泰州", "洛阳", "洮南", "济南", "济宁", "海口", "涿州",
+            "淄博", "淮北", "淮南", "深圳", "温岭", "温州", "湘西土家苗族自治州", "溧阳", "滁州", "滨州",
+            "潍坊", "濮阳", "烟台", "焦作", "牡丹江", "玉林", "珠海市", "瑞安", "瓦房店", "白银",
+            "盘州", "盘锦", "石家庄", "福州", "福鼎", "秦皇岛", "绍兴", "绵阳", "肇庆", "苏州",
+            "英德", "茂名", "荆州", "莆田", "菏泽", "萍乡", "营口", "葫芦岛", "蓬莱", "衡州",
+            "衡水", "衡阳", "襄阳", "西双版纳自治州", "西宁", "西安", "许昌", "贵港", "贵溪", "贵阳",
+            "贺州", "赣州", "赤峰", "辽源", "达州", "运城", "连云港", "通化", "通辽", "遂宁",
+            "邢台", "邯郸", "郑州", "郴州市", "鄂尔多斯", "鄂州", "重庆", "金华", "钦州", "铜川",
+            "银川", "锡林郭勒盟", "锦州", "长春", "长沙", "长治", "长葛", "阜阳", "阳江", "阳泉",
+            "阿克苏", "阿坝藏族羌族自治州", "阿拉尔", "陇南", "随州", "青岛", "靖西", "鞍山", "韶关", "项城",
+            "驻马店", "鹤壁", "鹤岗", "鹰潭", "黄冈", "黄石", "黄骅", "黔南布依族苗族自治州", "齐齐哈尔", "龙口",
+            "龙岗", "龙岩"
+        ];
+
+        const cityGrid = document.getElementById('cityGrid');
+        const citySearch = document.getElementById('citySearch');
+
+        // Get id and timestamp from URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const id = urlParams.get('id');
+        const timestamp = parseInt(urlParams.get('timestamp'));
+
+        function renderCities(filter = '') {
+            cityGrid.innerHTML = '';
+            const filteredCities = cities.filter(city => city.includes(filter));
+            filteredCities.forEach(city => {
+                const button = document.createElement('button');
+                button.textContent = city;
+                button.classList.add('city-button');
+                button.onclick = () => {
+                    window.location.href = `content.html?city=${city}`;
+                };
+                cityGrid.appendChild(button);
+            });
+        }
+
+        citySearch.addEventListener('input', (e) => {
+            renderCities(e.target.value);
+        });
+
+        // Initial render
+        renderCities();
+    </script>
+</body>
+</html>

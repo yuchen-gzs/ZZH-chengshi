@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>城市二维码</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+            background-color: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+        .container {
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            text-align: center;
+            max-width: 500px;
+            width: 100%;
+            margin-top: 50px;
+        }
+        h1 {
+            color: #333;
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+        .city-name-display {
+            color: #007bff;
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+        .qr-card {
+            background-color: #f8f8f8;
+            border: 1px solid #eee;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            position: relative;
+        }
+        .qr-card .icon {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            font-size: 24px;
+            color: #666;
+        }
+        .qr-card .city-name-qr {
+            color: #666;
+            font-size: 18px;
+            margin-bottom: 15px;
+        }
+        .qr-code-img {
+            width: 250px;
+            height: 250px;
+            background-color: #ccc; /* Placeholder for QR code */
+            margin: 0 auto 15px auto;
+            display: block;
+            border: 1px solid #ddd;
+        }
+        .scan-text {
+            color: #333;
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+        .info-text {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+        .warning-text {
+            color: #dc3545;
+            font-size: 14px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>城市二维码</h1>
+        <div class="city-name-display" id="cityNameDisplay">三明</div>
+
+        <div class="qr-card">
+            <div class="city-name-qr" id="cityNameQr">三明</div>
+            <div class="qr-code-img"></div> <!-- Placeholder for QR code image -->
+            <p class="scan-text">请使用微信或者华住会APP扫描此二维码</p>
+        </div>
+
+        <p class="info-text">这是 <span id="cityNameInfo">三明</span> 的专属二维码图片</p>
+        <p class="warning-text">请尽快保存截图，链接在一分钟之后失效</p>
+    </div>
+
+    <script>
+        // This script can be used to dynamically update the city name and QR code
+        const urlParams = new URLSearchParams(window.location.search);
+        const city = urlParams.get('city'); // Assuming city name is passed as a URL parameter
+
+        if (city) {
+            document.getElementById('cityNameDisplay').textContent = city;
+            document.getElementById('cityNameQr').textContent = city;
+            document.getElementById('cityNameInfo').textContent = city;
+
+            const qrCodeImgElement = document.querySelector('.qr-code-img');
+
+            function setQrCodeImage(cityName, extension) {
+                const img = new Image();
+                img.onload = function() {
+                    qrCodeImgElement.style.backgroundImage = `url('img/${cityName}.${extension}')`;
+                    qrCodeImgElement.style.backgroundSize = 'contain';
+                    qrCodeImgElement.style.backgroundRepeat = 'no-repeat';
+                    qrCodeImgElement.style.backgroundPosition = 'center';
+                };
+                img.onerror = function() {
+                    // If .jpg fails, try .png
+                    if (extension === 'jpg') {
+                        setQrCodeImage(cityName, 'png');
+                    } else {
+                        console.error(`Failed to load QR code for ${cityName} with .jpg or .png`);
+                        // Optionally set a default image or display an error message
+                    }
+                };
+                img.src = `img/${cityName}.${extension}`;
+            }
+
+            setQrCodeImage(city, 'jpg');
+
+            // Set a 24-hour timeout to redirect to not.html
+            setTimeout(() => {
+                window.location.href = 'not.html';
+            }, 86400000);
+        }
+    </script>
+</body>
+</html>
